@@ -1,0 +1,123 @@
+import React from 'react'; import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, ResponsiveContainer, BarChart, Bar, Legend } from 'recharts'; import { motion } from 'framer-motion'; // Using Tailwind CSS for styling and shadcn/ui components pattern (assumes they exist in your project) // Default export a React component so it can be previewed directly in the canvas.
+
+const revenue = 88000; // USD
+
+const kpiData = [ { id: 'revenue', label: 'Revenue (MTD)', value: revenue }, { id: 'mrr', label: 'MRR', value: 7200 }, { id: 'growth', label: 'Growth', value: 12.4 }, { id: 'churn', label: 'Churn', value: 1.9 } ];
+
+const revenueTrend = [ { month: 'Jan', value: 4200 }, { month: 'Feb', value: 5400 }, { month: 'Mar', value: 6100 }, { month: 'Apr', value: 7300 }, { month: 'May', value: 8200 }, { month: 'Jun', value: 9100 }, { month: 'Jul', value: 9700 }, { month: 'Aug', value: 10300 }, { month: 'Sep', value: 10800 } ];
+
+const sourceBreakdown = [ { name: 'Organic', value: 36000 }, { name: 'Paid', value: 26000 }, { name: 'Partners', value: 15000 }, { name: 'Other', value: 1000 } ];
+
+const transactions = [ { id: 'TXN-1001', customer: 'Acme Corp', amount: 12000, date: '2025-09-10', status: 'Paid' }, { id: 'TXN-1002', customer: 'Beta LLC', amount: 8500, date: '2025-09-08', status: 'Paid' }, { id: 'TXN-1003', customer: 'Gamma Inc', amount: 4500, date: '2025-09-05', status: 'Pending' } ];
+
+function formatCurrency(n) { return n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }); }
+
+export default function InflowwDashboard() { return ( <div className="min-h-screen bg-slate-50 p-6"> <header className="mb-6"> <h1 className="text-3xl font-semibold">Infloww — Dashboard</h1> <p className="text-sm text-slate-500">Overview — Revenue target & performance</p> </header>
+
+<main className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    {/* Left column: KPIs & Trend */}
+    <section className="lg:col-span-2 space-y-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+        {kpiData.map(kpi => (
+          <div key={kpi.id} className="bg-white p-4 rounded-2xl shadow-sm">
+            <div className="text-xs text-slate-400">{kpi.label}</div>
+            <div className="mt-2 text-xl font-medium">
+              {kpi.id === 'revenue' ? formatCurrency(kpi.value) : kpi.id === 'growth' ? `${kpi.value}%` : formatCurrency(kpi.value)}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-white rounded-2xl p-4 shadow-sm">
+        <div className="flex items-center justify-between mb-2">
+          <h2 className="text-lg font-medium">Revenue trend</h2>
+          <div className="text-sm text-slate-500">Year-to-date</div>
+        </div>
+        <div style={{ height: 260 }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={revenueTrend} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" />
+              <XAxis dataKey="month" />
+              <YAxis tickFormatter={v => `$${v / 1000}k`} />
+              <Tooltip formatter={(value) => formatCurrency(value)} />
+              <Line type="monotone" dataKey="value" stroke="#3b82f6" strokeWidth={3} dot={{ r: 3 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl p-4 shadow-sm">
+        <h2 className="text-lg font-medium mb-4">Latest transactions</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-slate-500 text-left">
+              <tr>
+                <th className="pb-2">ID</th>
+                <th className="pb-2">Customer</th>
+                <th className="pb-2">Amount</th>
+                <th className="pb-2">Date</th>
+                <th className="pb-2">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {transactions.map(t => (
+                <tr key={t.id} className="border-t">
+                  <td className="py-2">{t.id}</td>
+                  <td className="py-2">{t.customer}</td>
+                  <td className="py-2">{formatCurrency(t.amount)}</td>
+                  <td className="py-2">{t.date}</td>
+                  <td className="py-2">{t.status}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    {/* Right column: Revenue big card + Source breakdown */}
+    <aside className="space-y-6">
+      <motion.div
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-white rounded-2xl p-6 shadow-sm"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <div className="text-sm text-slate-400">Total revenue (current)</div>
+            <div className="mt-3 text-3xl font-bold">{formatCurrency(revenue)}</div>
+            <div className="mt-2 text-xs text-slate-500">Goal: {formatCurrency(100000)} — Progress: {((revenue / 100000) * 100).toFixed(0)}%</div>
+          </div>
+        </div>
+        <div className="mt-4">
+          <div className="text-xs text-slate-500 mb-2">Where revenue comes from</div>
+          <div style={{ height: 180 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={sourceBreakdown} layout="vertical" margin={{ left: 0, right: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis type="number" tickFormatter={v => `$${v / 1000}k`} />
+                <YAxis type="category" dataKey="name" />
+                <Tooltip formatter={v => formatCurrency(v)} />
+                <Bar dataKey="value" barSize={18} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </motion.div>
+
+      <div className="bg-white rounded-2xl p-4 shadow-sm">
+        <h3 className="text-sm text-slate-700">Quick actions</h3>
+        <div className="mt-3 grid grid-cols-1 gap-2">
+          <button className="w-full py-2 rounded-xl border">Download report</button>
+          <button className="w-full py-2 rounded-xl border">Export CSV</button>
+          <button className="w-full py-2 rounded-xl border">Share dashboard</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer className="mt-8 text-xs text-slate-400">Generated mock dashboard • Revenue set to {formatCurrency(revenue)}</footer>
+</div>
+
+); }
+
